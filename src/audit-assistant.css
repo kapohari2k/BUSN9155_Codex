@@ -1,0 +1,41 @@
+.audit-assistant {
+  padding-bottom: 1rem;
+}
+
+.audit-assistant details {
+  max-width: 39rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.audit-assistant summary {
+  padding: 0.875rem 1rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.audit-assistant summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.audit-assistant-content {
+  padding: 0 1rem 1rem;
+}
+
+.audit-assistant-content p {
+  margin: 0 0 0.75rem;
+}
+
+.audit-assistant-contact {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+.audit-assistant iframe {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: 600px;
+  border: 0;
+}

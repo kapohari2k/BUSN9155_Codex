@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- site:head -->
   <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/audit-assistant.ts"></script>
 </head>
 <body>
 <!-- site:header -->
@@ -16,6 +17,25 @@
       <a class="button" href="@/enquire.html#enquiry-form" data-event="enquiry" data-placement="audit-intro">Enquire about an audit <span aria-hidden="true">↗</span></a>
       <a class="text-link" href="#sample" data-event="sample" data-placement="audit-intro">Inspect the sample <span aria-hidden="true">↓</span></a>
     </div>
+  </section>
+
+  <section class="container audit-assistant" aria-label="Audit fit assistant">
+    <details id="audit-assistant">
+      <summary>Ask the AI assistant about audit fit</summary>
+      <div class="audit-assistant-content">
+        <p>Use the assistant for general questions about fit, deliverables or publishing. Zapier processes chat messages. Leave out personal and customer details.</p>
+        <template id="audit-assistant-embed">
+          <iframe
+            src="https://interfaces.zapier.com/embed/chatbot/cmxh4wvuh004ijej4uxhs0atb"
+            title="Local Lift Fit and Audit Assistant"
+            width="400"
+            height="600"
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        </template>
+      </div>
+    </details>
+    <p class="audit-assistant-contact"><a class="text-link" href="@/enquire.html#enquiry-form" data-event="enquiry" data-placement="audit-assistant">Contact the owner</a> for help with a specific enquiry.</p>
   </section>
 
   <nav class="section-nav container" aria-label="On this page">
