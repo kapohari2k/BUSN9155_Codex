@@ -20,6 +20,11 @@
         <p><strong>Who publishes:</strong> You or your web contact approve and publish changes. Local Lift does not edit your site.</p>
         <p style="margin-bottom:0"><strong>What happens next:</strong> We reply by email to check fit and agree on scope, fees, timing and publishing responsibilities before work starts.</p>
       </section>
+      <section id="assistant-handoff" hidden role="status" aria-labelledby="assistant-handoff-heading" style="border:1px solid #688663;border-left:4px solid #44685b;background:#edf0e5;padding:18px 20px;margin-bottom:24px">
+        <h2 id="assistant-handoff-heading" style="font-family:inherit;font-size:1rem;line-height:1.45;letter-spacing:0">Pre-Enquiry Brief imported from the Assistant (check and edit before sending)</h2>
+        <p id="assistant-handoff-brief" style="white-space:pre-line"></p>
+        <p style="margin-bottom:0">This is a draft, not an accepted booking or scope decision. Confirm your current suburbs and publishing role, edit the review field below, then complete and send the form yourself.</p>
+      </section>
       <form id="enquiry-details" action="./enquire.html" method="post" novalidate>
         <p class="required-note">* Required</p>
         <div id="form-errors" class="error-summary" tabindex="-1" role="alert" hidden></div>
@@ -41,7 +46,7 @@
         </div>
         <div class="field">
           <label for="reason">What would you like reviewed? <span aria-hidden="true">*</span></label>
-          <textarea id="reason" name="reason" rows="3" maxlength="2000" required aria-describedby="reason-hint reason-error"></textarea>
+          <textarea id="reason" name="reason" rows="6" maxlength="2000" required aria-describedby="reason-hint reason-error"></textarea>
           <p class="field-hint" id="reason-hint">For example, your service pages, Google listing or quote process. Leave out customer details.</p>
           <p class="field-error" id="reason-error" aria-live="polite"></p>
         </div>
