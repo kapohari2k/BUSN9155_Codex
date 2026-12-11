@@ -8,6 +8,7 @@ import italicUrl from '@fontsource-variable/newsreader/files/newsreader-latin-wg
 import faviconUrl from './assets/mark.svg';
 import { initAnalytics } from './analytics';
 import { initForm } from './form';
+import { initAssistantHandoff } from './assistant-handoff';
 import { initIcons } from './icons';
 
 const fontStyle = document.createElement('style');
@@ -70,5 +71,6 @@ const printButton = document.querySelector<HTMLButtonElement>('.print-guide');
 if (printButton) { printButton.hidden = false; printButton.addEventListener('click', () => window.print()); }
 
 initIcons();
+initAssistantHandoff();
 initAnalytics();
 initForm();
