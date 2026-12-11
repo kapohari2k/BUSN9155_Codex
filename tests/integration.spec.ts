@@ -382,3 +382,14 @@ test('malformed or unsupported website and profile links cannot reach the provid
   expect(await eventCalls(page, 'generate_lead')).toHaveLength(0);
   expect(await eventCalls(page, 'form_start')).toHaveLength(1);
 });
+
+
+test('email campaign slugs reach page_location while private query values stay out', async ({ page }) => {
+  await page.route('https://www.googletagmanager.com/gtag/js**', route => route.fulfill({contentType:'application/javascript',body:''}));
+  await page.goto('enquire.html?utm_source=local_lift&utm_medium=email&utm_campaign=coverage_followup_dec26&utm_content=enquire_button&utm_term=perth_cleaners&email=private@example.com&reason=private#enquiry-form');
+  await page.getByRole('button', { name:'Allow analytics', exact:true }).click();
+  await expect.poll(() => page.evaluate(() => (window.dataLayer || []).map(entry => Array.from(entry as ArrayLike<unknown>)).filter(row => row[0] === 'event' && row[1] === 'page_view').length)).toBe(1);
+  const records = await page.evaluate(() => JSON.stringify(window.dataLayer));
+  for (const value of ['utm_source=local_lift','utm_medium=email','utm_campaign=coverage_followup_dec26','utm_content=enquire_button','utm_term=perth_cleaners']) expect(records).toContain(value);
+  for (const value of ['private@example.com','reason=private','#enquiry-form']) expect(records).not.toContain(value);
+});
