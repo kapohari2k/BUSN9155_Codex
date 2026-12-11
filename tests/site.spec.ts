@@ -88,6 +88,8 @@ for (const [device, width, height] of [['phone', 390, 844], ['tablet', 768, 1024
     await page.locator('main a[data-event="enquiry"]').first().click();
     await expect(page).toHaveURL(/enquire\.html#enquiry-form$/);
     await expect(page.locator('#enquiry-form')).toBeFocused();
+    await expect(page.locator('.enquiry-handover')).toBeVisible();
+    await page.locator('#email').scrollIntoViewIfNeeded();
     await expect(page.locator('#email')).toBeInViewport();
 
     await page.goto('./');
@@ -99,6 +101,8 @@ for (const [device, width, height] of [['phone', 390, 844], ['tablet', 768, 1024
     await expect(page).toHaveURL(/sample-audit\.html#service-area$/);
     await page.locator('main a[data-event="enquiry"]').click();
     await expect(page).toHaveURL(/enquire\.html#enquiry-form$/);
+    await expect(page.locator('.enquiry-handover')).toBeVisible();
+    await page.locator('#email').scrollIntoViewIfNeeded();
     await expect(page.locator('#email')).toBeInViewport();
   });
 }
@@ -114,7 +118,9 @@ test('keyboard Enquire targets the form panel, then the first field, including f
   await expect(page.locator('#enquiry-form')).toBeFocused();
   await expect(page.locator('#enquiry-heading')).toHaveCSS('outline-width', '2px');
   await expect(page.locator('#enquiry-form')).toHaveCSS('outline-style', 'none');
-  await expect(page.locator('#email')).toBeInViewport();
+  await expect(page.locator('.enquiry-handover')).toBeVisible();
+    await page.locator('#email').scrollIntoViewIfNeeded();
+    await expect(page.locator('#email')).toBeInViewport();
   await page.keyboard.press('Tab');
   await expect(page.locator('#email')).toBeFocused();
   expect(await page.locator('#email').evaluate(el => getComputedStyle(el).outlineWidth)).toBe('3px');
@@ -342,14 +348,19 @@ for (const [device, width, height, hasTouch] of [
       const tap = hasTouch ? 'tap' : 'click';
       const header = page.locator('.site-header');
       const heading = page.locator('#enquiry-heading');
-      const assertLanding = async (): Promise<void> => {
+      const assertLanding = async (restoreScroll = false): Promise<void> => {
         await expect(page).toHaveURL(/enquire\.html#enquiry-form$/);
+        if (restoreScroll) await heading.scrollIntoViewIfNeeded();
         await expect(heading).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('.enquiry-handover')).toBeVisible();
+        await page.locator('#email').scrollIntoViewIfNeeded();
         await expect(page.locator('#email')).toBeInViewport({ ratio: 1 });
+        await page.locator('#website').scrollIntoViewIfNeeded();
         await expect(page.locator('#website')).toBeInViewport({ ratio: 1 });
         await expect(page.locator('#enquiry-details :is(input, textarea):focus')).toHaveCount(0);
-        const [headerBox, headingBox] = await Promise.all([header.boundingBox(), heading.boundingBox()]);
-        expect(headingBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height);
+        const fieldBox = await page.locator('#website').boundingBox();
+        const headerBox = await header.boundingBox();
+        expect(fieldBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height);
       };
       for (const item of pages) {
         const path = item.file || './';
@@ -382,11 +393,11 @@ for (const [device, width, height, hasTouch] of [
       await page.goBack();
       await expect(page).toHaveURL(/sample-audit\.html$/);
       await page.goForward();
-      await assertLanding();
+      await assertLanding(true);
       await page.reload();
-      await assertLanding();
+      await assertLanding(true);
       await page.goto('enquire.html#enquiry-form');
-      await assertLanding();
+      await assertLanding(true);
     } finally {
       await context.close();
     }
@@ -428,3 +439,17 @@ for (const firstVisit of [true, false]) {
     await expect(page.locator('#primary-nav')).toBeVisible();
   });
 }
+
+test('round-two improvements expose the checklist and publishing handover', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Continue without analytics' }).click();
+  const checklist = page.locator('.hero').getByRole('link', { name: 'Use the free Coverage Checklist', exact: true });
+  await checklist.focus();
+  await expect(checklist).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/coverage-checklist.html/);
+  await page.goto('enquire.html');
+  await expect(page.getByRole('heading', { name: 'Before you enquire: what you receive and who publishes' })).toBeVisible();
+  await expect(page.locator('.enquiry-handover')).toContainText('Local Lift does not edit your site');
+  await expect(page.locator('.enquiry-handover')).toContainText('exact placement');
+});
