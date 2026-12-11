@@ -2,11 +2,11 @@ import './consent.css';
 import { analyticsConfig, analyticsStorageKey as storageKey } from './analytics-config';
 
 type EventName = 'enquiry_cta_click' | 'sample_select' | 'guide_select' | 'form_start' | 'form_error' | 'generate_lead'
-  | 'coverage_check_start' | 'coverage_check_complete';
+  | 'coverage_check_start' | 'coverage_check_complete' | 'assistant_handoff_view';
 const allowedLabels = ['header', 'footer', 'home-hero', 'home-guide', 'home-close', 'home-video', 'about-sample', 'about-guide', 'about-enquiry', 'audit-intro', 'audit-report', 'audit-contents', 'audit-close', 'guide-close', 'guide-sample', 'enquire-aside', 'enquire-success', 'report-coverage', 'report-close'] as const;
 type SafeLabel = typeof allowedLabels[number];
 export type ErrorCategory = 'validation' | 'unavailable' | 'network' | 'service' | 'unconfirmed' | 'timeout';
-type EventParameters = { placement?: SafeLabel; error_category?: ErrorCategory };
+type EventParameters = { placement?: SafeLabel; error_category?: ErrorCategory; fit_status?: 'strong_fit' | 'needs_human_review' | 'out_of_scope' };
 declare global {
   interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; }
 }
@@ -90,6 +90,11 @@ function startAnalytics(): void {
 }
 
 function sendEvent(name: string, parameters: Record<string, string>): void {
+  if (name === 'assistant_handoff_view' && useGtm) {
+    // Send through the configured Google tag without requiring a new GTM trigger.
+    window.gtag?.('event', name, { ...pageContext(), ...parameters });
+    return;
+  }
   if (useGtm) {
     window.dataLayer!.push({
       event: name, ...pageContext(),
@@ -118,6 +123,7 @@ function applyChoice(allow: boolean): void {
   if (validMeasurementId) Object.assign(window, { [`ga-disable-${id}`]: !allow });
   if (allow && !started) {
     startAnalytics();
+    document.dispatchEvent(new Event('local-lift:analytics-allowed'));
     return;
   }
   if (!started) return;
@@ -128,6 +134,7 @@ function applyChoice(allow: boolean): void {
   window.gtag?.('consent', 'update', consent(allow));
   if (allow) {
     sendPageView();
+    document.dispatchEvent(new Event('local-lift:analytics-allowed'));
     return;
   }
   pendingEvents.length = 0;
