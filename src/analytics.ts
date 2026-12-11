@@ -25,7 +25,14 @@ function safePageLocation(): string {
   const file = location.pathname.split('/').pop() || 'index.html';
   const knownFile = knownPages.has(file) ? file : 'index.html';
   const site = import.meta.env.VITE_SITE_URL || 'https://kapohari2k.github.io/BUSN9155_Codex/';
-  return new URL(knownFile === 'index.html' ? '' : knownFile, site).href;
+  const page = new URL(knownFile === 'index.html' ? '' : knownFile, site);
+  const query = new URLSearchParams(location.search);
+  // Only campaign slugs enter analytics. Form fields and all other URL values stay out.
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+    const value = query.get(key);
+    if (value && /^[a-zA-Z0-9_-]{1,100}$/.test(value)) page.searchParams.set(key, value);
+  }
+  return page.href;
 }
 
 function pageContext(): Record<string, string> {
